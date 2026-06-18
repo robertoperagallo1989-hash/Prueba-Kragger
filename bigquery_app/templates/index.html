@@ -41,6 +41,14 @@
                         <option value="">All Categories</option>
                     </select>
                 </div>
+                <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle theme">
+                    <svg class="theme-icon-dark" viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/>
+                    </svg>
+                    <svg class="theme-icon-light" viewBox="0 0 24 24" width="20" height="20">
+                        <path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1zM5.64 4.22a1 1 0 1 1 1.41 1.41L5.64 7.05a1 1 0 0 1-1.41-1.41l1.41-1.42zm11.31 11.31a1 1 0 0 1 1.41 1.41l-1.41 1.42a1 1 0 0 1-1.41-1.41l1.41-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 0 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 0 1 0 2h-2a1 1 0 0 1-1-1zM6.34 16.95a1 1 0 1 1 1.41 1.41l-1.42 1.41a1 1 0 1 1-1.41-1.41l1.42-1.41zm11.31-11.31a1 1 0 0 1 1.41-1.41l1.42 1.41a1 1 0 1 1-1.41 1.41l-1.42-1.41z"/>
+                    </svg>
+                </button>
             </div>
         </div>
     </header>
@@ -83,6 +91,12 @@
                     <h2>Recent Release Timeline</h2>
                     <div class="timeline-controls">
                         <span id="results-count">Showing 0 updates</span>
+                        <button id="export-btn" class="export-btn" title="Export current view to CSV">
+                            <span>Export CSV</span>
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
+                            </svg>
+                        </button>
                         <button id="sort-btn" class="sort-btn" data-sort="desc">
                             <span>Newest First</span>
                             <svg viewBox="0 0 24 24" width="16" height="16" class="sort-icon">

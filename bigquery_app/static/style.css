@@ -802,3 +802,154 @@ a:hover {
         padding: 0 16px 24px 16px;
     }
 }
+
+/* ==========================================
+   Utility Additions (Light Mode & New Buttons)
+   ========================================== */
+
+/* Light Theme Variables Override */
+body.light-theme {
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-surface: #f1f5f9;
+    --bg-surface-hover: #e2e8f0;
+    
+    --border-color: #cbd5e1;
+    --border-color-hover: #94a3b8;
+    
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    
+    --google-blue-glow: rgba(59, 130, 246, 0.1);
+    
+    --color-feature-bg: rgba(16, 185, 129, 0.08);
+    --color-announcement-bg: rgba(139, 92, 246, 0.08);
+    --color-issue-bg: rgba(245, 158, 11, 0.08);
+    --color-deprecation-bg: rgba(239, 68, 68, 0.08);
+    --color-general-bg: rgba(100, 116, 139, 0.08);
+    
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+body.light-theme .logo-area h1 {
+    background: linear-gradient(to right, #0f172a, #475569);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.light-theme .card-body code {
+    background-color: var(--bg-surface-hover);
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-md);
+    padding: 11px;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+}
+
+.theme-toggle-btn:hover {
+    background: var(--bg-surface-hover);
+    border-color: var(--border-color-hover);
+    transform: scale(1.05);
+}
+
+body .theme-icon-light {
+    display: none;
+}
+body .theme-icon-dark {
+    display: block;
+    color: var(--text-secondary);
+}
+
+body.light-theme .theme-icon-light {
+    display: block;
+    color: #f59e0b;
+}
+body.light-theme .theme-icon-dark {
+    display: none;
+}
+
+/* Export CSV Button */
+.export-btn {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius-sm);
+    padding: 8px 12px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition-smooth);
+}
+
+.export-btn:hover {
+    background-color: var(--bg-surface-hover);
+    border-color: var(--border-color-hover);
+}
+
+/* Card Header Controls Group */
+.card-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Copy Button */
+.copy-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    position: relative;
+}
+
+.copy-btn:hover {
+    color: var(--google-blue);
+    background-color: var(--bg-surface);
+}
+
+/* Copied! Tooltip */
+.copy-btn::after {
+    content: 'Copied!';
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border: 1px solid var(--border-color);
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition-smooth);
+}
+
+.copy-btn.copied::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+

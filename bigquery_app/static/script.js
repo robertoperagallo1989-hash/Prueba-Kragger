@@ -3,6 +3,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     // State Variables
     let allReleases = [];
+    let currentFilteredReleases = []; // Holds currently displayed releases for Copy/CSV utilities
     let activeFilter = "";
     let activeSearch = "";
     let sortOrder = "desc"; // "desc" (newest first) or "asc" (oldest first)
@@ -15,6 +16,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const clearSearchBtn = document.getElementById("clear-search");
     const typeFilter = document.getElementById("type-filter");
     const sortBtn = document.getElementById("sort-btn");
+    const exportBtn = document.getElementById("export-btn");
+    const themeToggle = document.getElementById("theme-toggle");
     const resultsCount = document.getElementById("results-count");
     const refreshBtn = document.getElementById("refresh-btn");
     const refreshTime = document.getElementById("refresh-time");
@@ -28,6 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Sidebar Short-cuts
     const shortcutItems = document.querySelectorAll(".shortcut-item");
+
+    // Check localStorage for theme preference on load
+    const storedTheme = localStorage.getItem("theme");
+    if (storedTheme === "light") {
+        document.body.classList.add("light-theme");
+    }
 
     // Fetch releases from local Flask API
     async function fetchReleases(forceRefresh = false) {
@@ -58,18 +67,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Populate Category Dropdown
     function populateCategoryFilter(types) {
-        // Keep "All Categories" as first option, clear others
         typeFilter.innerHTML = '<option value="">All Categories</option>';
-        
-        // Sort types alphabetically and add
         types.sort().forEach(type => {
             const option = document.createElement("option");
             option.value = type.toLowerCase();
             option.textContent = type;
             typeFilter.appendChild(option);
         });
-
-        // Set value if there's an active filter
         typeFilter.value = activeFilter;
     }
 
@@ -97,10 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderTimeline() {
         // 1. Filter data
         let filtered = allReleases.filter(item => {
-            // Category filter
             const matchesCategory = !activeFilter || item.type.toLowerCase() === activeFilter.toLowerCase();
-            
-            // Search query filter
             const matchesSearch = !activeSearch || 
                 item.date.toLowerCase().includes(activeSearch.toLowerCase()) ||
                 item.type.toLowerCase().includes(activeSearch.toLowerCase()) ||
@@ -111,11 +112,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // 2. Sort data
         filtered.sort((a, b) => {
-            // Sort by raw_date if present, otherwise fall back to title sequence
             const dateA = a.raw_date ? new Date(a.raw_date) : new Date(a.date);
             const dateB = b.raw_date ? new Date(b.raw_date) : new Date(b.date);
             return sortOrder === "desc" ? dateB - dateA : dateA - dateB;
         });
+
+        // Keep a copy of current filtered items for utility buttons
+        currentFilteredReleases = filtered;
 
         // 3. Clear container
         timelineFeed.innerHTML = "";
@@ -135,11 +138,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const card = document.createElement("article");
             const normalizedType = item.type.toLowerCase();
             card.className = `release-card type-${normalizedType}`;
-            
-            // CSS slide-in delay for a smooth cascading effect
             card.style.animationDelay = `${Math.min(index * 0.05, 0.5)}s`;
             
-            // Get badge color class
             let badgeClass = "general-badge";
             if (["feature", "announcement", "issue", "deprecation"].includes(normalizedType)) {
                 badgeClass = `${normalizedType}-badge`;
@@ -151,12 +151,19 @@ document.addEventListener("DOMContentLoaded", () => {
                         <span class="card-date">${item.date}</span>
                         <span class="badge ${badgeClass}">${item.type}</span>
                     </div>
-                    ${item.link ? `
-                    <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="card-link" title="View official release note">
-                        <svg viewBox="0 0 24 24" width="16" height="16">
-                            <path fill="currentColor" d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-                        </svg>
-                    </a>` : ''}
+                    <div class="card-controls">
+                        <button class="copy-btn" title="Copy release note text" data-index="${index}">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                            </svg>
+                        </button>
+                        ${item.link ? `
+                        <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="card-link" title="View official release note">
+                            <svg viewBox="0 0 24 24" width="16" height="16">
+                                <path fill="currentColor" d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+                            </svg>
+                        </a>` : ''}
+                    </div>
                 </div>
                 <div class="card-body">
                     ${item.content}
@@ -178,16 +185,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- Event Listeners ---
+    // --- Event Listeners & Handlers ---
 
     // Search input handler
     searchInput.addEventListener("input", (e) => {
         activeSearch = e.target.value;
-        if (activeSearch) {
-            clearSearchBtn.style.display = "block";
-        } else {
-            clearSearchBtn.style.display = "none";
-        }
+        clearSearchBtn.style.display = activeSearch ? "block" : "none";
         renderTimeline();
     });
 
@@ -217,7 +220,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Force refresh button
     refreshBtn.addEventListener("click", () => {
-        // Spin the refresh icon temporarily
         const icon = refreshBtn.querySelector(".refresh-icon");
         icon.style.transform = "rotate(360deg)";
         fetchReleases(true);
@@ -230,11 +232,7 @@ document.addEventListener("DOMContentLoaded", () => {
     shortcutItems.forEach(button => {
         button.addEventListener("click", () => {
             const selectedFilter = button.getAttribute("data-filter");
-            if (activeFilter === selectedFilter) {
-                activeFilter = ""; // Toggle off
-            } else {
-                activeFilter = selectedFilter;
-            }
+            activeFilter = activeFilter === selectedFilter ? "" : selectedFilter;
             typeFilter.value = activeFilter;
             updateShortcutHighlights();
             renderTimeline();
@@ -250,6 +248,74 @@ document.addEventListener("DOMContentLoaded", () => {
         clearSearchBtn.style.display = "none";
         updateShortcutHighlights();
         renderTimeline();
+    });
+
+    // Copy to clipboard handler (Event Delegation)
+    timelineFeed.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest(".copy-btn");
+        if (copyBtn) {
+            const idx = parseInt(copyBtn.getAttribute("data-index"), 10);
+            const item = currentFilteredReleases[idx];
+            if (item) {
+                // Extract plain text from HTML content
+                const tempDiv = document.createElement("div");
+                tempDiv.innerHTML = item.content;
+                const plainText = tempDiv.textContent || tempDiv.innerText || "";
+                
+                const textToCopy = `BigQuery Release Note (${item.date}) - [${item.type}]\n\n${plainText.trim()}`;
+                
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    copyBtn.classList.add("copied");
+                    setTimeout(() => {
+                        copyBtn.classList.remove("copied");
+                    }, 1500);
+                }).catch(err => {
+                    console.error("Could not copy text: ", err);
+                });
+            }
+        }
+    });
+
+    // Export to CSV handler
+    exportBtn.addEventListener("click", () => {
+        if (!currentFilteredReleases || currentFilteredReleases.length === 0) {
+            alert("No data available to export.");
+            return;
+        }
+
+        const headers = ["Date", "Type", "Content", "Link"];
+        const rows = currentFilteredReleases.map(r => {
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = r.content;
+            const plainText = (tempDiv.textContent || tempDiv.innerText || "").trim();
+            
+            // Format for CSV (double-quote and escape nested quotes)
+            const escapedDate = r.date.replace(/"/g, '""');
+            const escapedType = r.type.replace(/"/g, '""');
+            const escapedContent = plainText.replace(/"/g, '""');
+            const escapedLink = r.link.replace(/"/g, '""');
+
+            return `"${escapedDate}","${escapedType}","${escapedContent}","${escapedLink}"`;
+        });
+
+        // Add UTF-8 BOM so Excel opens it with correct encoding
+        const csvContent = "\ufeff" + [headers.join(","), ...rows].join("\n");
+        const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.setAttribute("href", url);
+        link.setAttribute("download", `bigquery_release_notes_${new Date().toISOString().split('T')[0]}.csv`);
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+
+    // Theme Toggle Handler
+    themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("light-theme");
+        const isLight = document.body.classList.contains("light-theme");
+        localStorage.setItem("theme", isLight ? "light" : "dark");
     });
 
     // Initialize: Fetch data
